@@ -76,7 +76,7 @@ def main():
     pwv_mm = calculate_pwv(zwd_m, pi)
 
     print("=" * 35)
-    print("PPP2PWV Demonstration")
+    print("PPP2PWV Synthetic Demonstration")
     print("=" * 35)
     print(f"ZTD : {ztd_m:.4f} m")
     print(f"ZHD : {zhd_m:.4f} m")
