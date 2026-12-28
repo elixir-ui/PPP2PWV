@@ -1,3 +1,15 @@
+function [V,time,levels] = extract_station_profile(files,varname,lat,lon)
+% Sample ERA5 fields. Rows are UTC times, columns are ascending hPa levels.
+files=string(files); files=files(:);
+varname=string(varname);
+units.t=["k","kelvin"]; units.t2m=units.t;
+units.q=["kgkg**-1","kgkg^-1","kgkg-1","kg/kg","1"];
+units.sp=["pa","pascal","pascals"];
+units.z=["m**2s**-2","m^2s^-2","m2s-2","m2/s2","m^2/s^2"];
+assert(isscalar(varname) && isfield(units,char(varname)),'Unsupported ERA5 field.');
+assert(~isempty(files) && all(~ismissing(files) & strlength(files)>0),'Missing ERA5 input.');
+validateattributes(lat,{'numeric'},{'real','finite','scalar','>=',-90,'<=',90});
+validateattributes(lon,{'numeric'},{'real','finite','scalar'});
 parts=cell(numel(files),1); dates=parts;
 for k=1:numel(files)
     file=files(k);
@@ -59,3 +71,50 @@ if ~isempty(it)
     tn=names(it);
     raw=double(ncread(file,tn));
     unit=char(ncreadatt(file,tn,'units'));
+    p=regexp(strtrim(unit),'^(seconds|hours|days|minutes) since (.+)$','tokens','once');
+    assert(~isempty(p),'Unsupported time units.');
+    base=regexprep(p{2},'( UTC|Z| ?[+]00:00)$','');
+    base=strrep(base,'T',' ');
+    if numel(base)==10, base=[base ' 00:00:00']; end
+    base=regexprep(base,'[.]0+$','');
+    t0=datetime(base,'InputFormat','yyyy-MM-dd HH:mm:ss','TimeZone','UTC');
+    factor=struct('seconds',1,'hours',3600,'days',86400,'minutes',60);
+    t=t0+seconds(raw(:)*factor.(p{1}));
+    assert(~any(isnat(t)) && numel(unique(t))==numel(t),'Invalid or duplicate times.');
+    nt=numel(t);
+    assert(nt>0,'Empty ERA5 time axis.');
+end
+% Retain singleton dimensions until time and level are the leading axes.
+axesUsed=[it ip];
+perm=[axesUsed setdiff(1:numel(names),axesUsed,'stable')];
+start=ones(1,numel(names)); count=start;
+if ~isempty(it), count(it)=nt; end
+if ~isempty(ip), count(ip)=nl; end
+v=zeros(nt,nl);
+w=[1-wx;wx]*[1-wy wy];
+for i=1:2
+    for j=1:2
+        if w(i,j)==0, continue; end
+        start(ix)=X(i); start(iy)=Y(j);
+        block=double(ncread(file,varname,start,count));
+        block=permute(reshape(block,count),perm);
+        v=v+w(i,j)*reshape(block,nt,nl);
+    end
+end
+if ~isempty(ip), v=v(:,order); end
+end
+
+function [idx,w]=bounds2(grid,value)
+grid=grid(:);
+assert(~isempty(grid) && all(isfinite(grid)) && ...
+    (all(diff(grid)>0) || all(diff(grid)<0)),'Expected a monotone grid.');
+[grid,order]=sort(grid);
+assert(value>=grid(1) && value<=grid(end),'Station outside ERA5 grid.');
+hi=find(grid>=value,1);
+if grid(hi)==value
+    idx=[order(hi) order(hi)]; w=0;
+else
+    idx=order([hi-1 hi]);
+    w=(value-grid(hi-1))/(grid(hi)-grid(hi-1));
+end
+end

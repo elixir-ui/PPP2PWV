@@ -12,7 +12,7 @@
 
 [测站入口](../matlab/run_station_pwv.m) 调用[批量提取](../matlab/troposphere/batch_extract_zwd.m)。后者检查表头，按第 8、9 列相加，转换为米，在 UTC 小时起点标记该小时均值，记录历元数 N。重复历元会报错，缺测小时补空。需核对 PRIDE 版本和列序。未设置收敛期或最低覆盖率筛选。
 
-**缺失接口**：extract_station_t2m(ncfile, lat, lon) 应返回按唯一 UTC 时间索引的 timetable，含 T2M_K。原同名文件实际重复了批量 ZWD 函数。需补齐 NetCDF 时间解码、空间取值与温度单位核对。
+[温度读取](../matlab/era5/extract_station_t2m.m) 复用[格网读取函数](../matlab/era5/extract_station_profile.m)，按测站双线性插值，返回唯一 UTC 时间索引及 T2M_K 列。
 
 测站入口按整点精确匹配，使用 [Bevis 模型与转换函数](../matlab/retrieval/zwd_to_pwv.m)，输出 `<Station>_GNSS_PWV.csv`，包含 GNSS_PWV_mm。小时均值与整点温度的代表时段应在实验记录中说明。单日提取函数和 run_gnss_pwv 是独立工具，无需重复串联。
 
@@ -20,7 +20,7 @@
 
 [积分入口](../matlab/era5/calculate_era5_pwv.m) 接收时间、温度 K、比湿 kg/kg、地面气压 Pa、气压层 hPa、格网与测站高度 m。温度和比湿均按时间 × 气压层排列。高度基准须一致。
 
-**缺失接口**：从格网按站提取上述输入，并按站将返回的 timetable 写成 `<Station>_ERA5_PWV.csv`，保留时间与 ERA5_PWV_mm。当前积分函数只返回内存结果。积分允许近地面外推，应记录廓线覆盖情况。
+[ERA5 批处理](../matlab/era5/run_era5_pwv.m) 使用独立站表 Station、Lat、Lon、Height_m，每站一行。两套清单须保持站名和坐标一致。按 t、q、sp 的 UTC 交集计算，输出 `<Station>_ERA5_PWV.csv` 与 `ERA5_summary.csv`。积分允许近地面外推，应记录廓线覆盖情况。详见[输入要求](../matlab/era5/README_ERA5.md)。
 
 ## 4 · 匹配与统计
 
