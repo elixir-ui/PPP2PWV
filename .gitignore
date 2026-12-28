@@ -1,0 +1,183 @@
+# ==================================================
+# PPP2PWV - Git Ignore Rules
+# ==================================================
+
+# ------------------------------
+# 1. Research data directories
+# ------------------------------
+data/
+raw/
+raw_data/
+observations/
+rinex/
+products/
+era5_data/
+met_data/
+stations/
+downloads/
+
+# ------------------------------
+# 2. GNSS observation files
+# ------------------------------
+*.rnx
+*.RNX
+*.crx
+*.CRX
+*.[0-9][0-9]o
+*.[0-9][0-9]O
+*.[0-9][0-9]d
+*.[0-9][0-9]D
+*.[0-9][0-9]n
+*.[0-9][0-9]p
+
+# ------------------------------
+# 3. GNSS precise products
+# ------------------------------
+*.sp3
+*.SP3
+*.clk
+*.CLK
+*.erp
+*.ERP
+*.bia
+*.BIA
+*.snx
+*.SNX
+*.atx
+*.ANTEX
+*.ionex
+*.tro
+*.TRO
+*.obx
+*.eph
+
+# ------------------------------
+# 4. PPP processing results
+# ------------------------------
+*.ztd
+*.ZTD
+*.zwd
+*.ZWD
+*.zhd
+*.ZHD
+*.pwv
+*.PWV
+*.pos
+*.res
+*.amb
+*.rck
+*.kin
+
+# ------------------------------
+# 5. Meteorological data
+# ------------------------------
+*.nc
+*.nc4
+*.grib
+*.grib2
+*.grb
+*.h5
+*.hdf5
+*.bufr
+*.mat
+
+# ------------------------------
+# 6. Processing outputs
+# ------------------------------
+results/
+result/
+output/
+outputs/
+figures/
+plots/
+logs/
+cache/
+tmp/
+temp/
+intermediate/
+
+*.log
+*.out
+*.tmp
+*.bak
+
+# ------------------------------
+# 7. Research data tables
+# ------------------------------
+*.csv
+*.xlsx
+*.xls
+*.dat
+*.parquet
+*.npy
+*.npz
+
+# Explicitly named synthetic examples
+!/examples/synthetic_*.csv
+
+# ------------------------------
+# 8. Compressed files
+# ------------------------------
+*.gz
+*.Z
+*.zip
+*.tar
+*.tgz
+*.7z
+*.rar
+*.bz2
+*.xz
+
+# ------------------------------
+# 9. Private configurations
+# ------------------------------
+.env
+.env.*
+.netrc
+.cdsapirc
+.config/
+.ssh/
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+credentials.json
+secrets.yaml
+
+/config/config.yaml
+/config/config.yml
+/config/stations.csv
+/config/local.*
+/config/private/
+
+# ------------------------------
+# 10. Python environment
+# ------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+
+# ------------------------------
+# 11. MATLAB temporary files
+# ------------------------------
+*.asv
+*.m~
+*.mex*
+
+# ------------------------------
+# 12. IDE and operating system
+# ------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*~
