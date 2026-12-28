@@ -1,0 +1,17 @@
+# Examples
+
+This directory is intended for demonstration scripts
+and synthetic datasets.
+
+## Planned Examples
+
+- ZTD to PWV conversion
+- Meteorological parameter calculation
+- Single-station processing
+- Multi-station batch processing
+
+## Data Policy
+
+Only synthetic demonstration data should be included.
+Raw research observations and unpublished results
+must not be committed.
